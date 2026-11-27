@@ -1,0 +1,29 @@
+name: Build documentation
+
+on:
+  pull_request:
+    paths:
+      - "adaptivetesting/**"
+      - "docs/**"
+      - "pyproject.toml"
+      - ".github/workflows/docs.yml"
+      - ".github/workflows/publish-wiki.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install documentation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install -r docs/docs_source/requirements.txt
+      - name: Build Markdown documentation
+        run: make -C docs/docs_source markdown
